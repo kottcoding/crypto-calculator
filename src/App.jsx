@@ -4,14 +4,14 @@ import { RefreshCw, ArrowDownUp, TrendingUp, TrendingDown, Wallet, Coins, AlertT
 const FEE_RATE = 0.0025; // 0.25%
 const FEE_MULTIPLIER = 1 - FEE_RATE; // 0.9975
 
-// รายชื่อสัญลักษณ์เหรียญที่ต้องการตัดออก
+// รายชื่อสัญลักษณ์เหรียญที่ต้องการตัดออก (รวมรายการที่คุณเคยระบุไว้ทั้งหมด)
 const STABLE_COIN_SYMBOLS = [
   'USDT', 'USDC', 'DAI', 'FDUSD', 'USDD', 'FRAX', 'TUSD', 'USDE', 'PYUSD', 'USDP', 'BUSD', 'EURC',
   'USDS', 'USD1', 'USDG', 'USYC', 'XAUT', 'BUIDL', 'USDF', 'RLUSD', 'USDY', 'JTRSY', 'BFUSD', 'U',
   'EUTBL', 'WLFI', 'USTB'
 ];
 
-// เพิ่มการกรองด้วย ID ควบคู่ไปด้วย
+// รายชื่อ ID เหรียญที่ต้องการตัดออก
 const EXCLUDED_IDS = [
   'tether', 'usd-coin', 'dai', 'first-digital-usd', 'usdd', 'frax', 'true-usd', 'ethena-usde', 'paypal-usd', 'paxos-standard', 'binance-usd', 'euro-coin',
   'usds', 'stably-usd', 'usd1', 'global-usd', 'hashnote-us-yield-coin', 'tether-gold', 'blackrock-usd-institutional-digital-liquidity-fund', 'usdf-consortium', 'ripple-usd',
@@ -102,10 +102,11 @@ export default function App() {
     }
   };
 
+  // แก้ไขส่วนแสดงผลคริปโตให้เป็นทศนิยม 8 ตำแหน่ง (toFixed(8))
   const displayBuyFiat = buyMode === 'fiat' ? buyInput : (buyInput && price ? (Number(buyInput) * price / FEE_MULTIPLIER).toFixed(2) : '');
-  const displayBuyCrypto = buyMode === 'crypto' ? buyInput : (buyInput && price ? (Number(buyInput) * FEE_MULTIPLIER / price).toFixed(6) : '');
+  const displayBuyCrypto = buyMode === 'crypto' ? buyInput : (buyInput && price ? (Number(buyInput) * FEE_MULTIPLIER / price).toFixed(8) : '');
   const displaySellFiat = sellMode === 'fiat' ? sellInput : (sellInput && price ? (Number(sellInput) * price * FEE_MULTIPLIER).toFixed(2) : '');
-  const displaySellCrypto = sellMode === 'crypto' ? sellInput : (sellInput && price ? (Number(sellInput) / (price * FEE_MULTIPLIER)).toFixed(6) : '');
+  const displaySellCrypto = sellMode === 'crypto' ? sellInput : (sellInput && price ? (Number(sellInput) / (price * FEE_MULTIPLIER)).toFixed(8) : '');
 
   const formatTHB = (val) => new Intl.NumberFormat('th-TH', { style: 'currency', currency: 'THB' }).format(val);
 
@@ -161,11 +162,10 @@ export default function App() {
         {apiError && (
           <div className="bg-amber-950/40 border border-amber-900/50 text-amber-400 px-4 py-3 rounded-lg flex items-center gap-3 text-sm">
             <AlertTriangle className="w-5 h-5 flex-shrink-0" />
-            <p><strong>โหมดข้อมูลสำรอง:</strong> ไม่สามารถเชื่อมต่อ API ราคาอ้างอิงได้ในขณะนี้ ระบบจึงแสดงผลด้วยรายการเหรียญและราคาจำลอง</p>
+            <p><strong>โหมดข้อมูลสำรอง:</strong> ไม่สามารถเชื่อมต่อ API ราคาอ้างอิงได้ในขณะนี้ ระบบจึงแสดงผลด้วยราคาจำลอง</p>
           </div>
         )}
 
-        {/* Calculator Grid */}
         <div className="grid md:grid-cols-2 gap-6">
           
           {/* BUY CARD */}
@@ -213,7 +213,7 @@ export default function App() {
                     <Coins className="w-5 h-5 text-slate-500" />
                   </div>
                   <input 
-                    type="number" min="0" placeholder="0.000000"
+                    type="number" min="0" placeholder="0.00000000"
                     className={`w-full bg-slate-950 border ${buyMode === 'crypto' ? 'border-emerald-500/50 ring-1 ring-emerald-500/20' : 'border-slate-800'} text-white rounded-xl py-3 pl-10 pr-16 focus:outline-none transition-all font-mono text-lg`}
                     value={displayBuyCrypto} onChange={(e) => { setBuyMode('crypto'); setBuyInput(e.target.value); }}
                   />
@@ -245,7 +245,7 @@ export default function App() {
                     <Coins className="w-5 h-5 text-slate-500" />
                   </div>
                   <input 
-                    type="number" min="0" placeholder="0.000000"
+                    type="number" min="0" placeholder="0.00000000"
                     className={`w-full bg-slate-950 border ${sellMode === 'crypto' ? 'border-rose-500/50 ring-1 ring-rose-500/20' : 'border-slate-800'} text-white rounded-xl py-3 pl-10 pr-16 focus:outline-none transition-all font-mono text-lg`}
                     value={displaySellCrypto} onChange={(e) => { setSellMode('crypto'); setSellInput(e.target.value); }}
                   />
